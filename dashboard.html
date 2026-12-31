@@ -1368,63 +1368,65 @@
       return Math.abs(stock.changePct || 0) >= 3.0 || (stock.signals && stock.signals.length > 0);
     }
 
-    // 買いタイミングスコア算出（テクニカル＋割安・収益指標の参考スコア）
+    // 買いタイミングスコア算出（押し目・上抜け初動重視／高値圏は減点）
     function evaluateBuyTiming(s) {
       let score = 0;
       const reasons = [];
       const sigs = s.signals || [];
 
+      // 1. 移動平均線の上抜け初動（最優先）
       if (sigs.includes("25日線上抜け")) {
         score += 30;
-        reasons.push("25日線上抜け");
+        reasons.push("25日線上抜け初動");
       }
       if (sigs.includes("75日線上抜け")) {
         score += 25;
-        reasons.push("75日線上抜け");
+        reasons.push("75日線上抜け初動");
       }
 
+      // 2. 25日線乖離率（線に引きつけた押し目を評価、伸びきった銘柄は減点）
       if (s.ma25Dev != null) {
-        if (s.ma25Dev >= 0 && s.ma25Dev <= 5) {
-          score += 20;
-          reasons.push("25日線付近・上昇基調");
-        } else if (s.ma25Dev > -3 && s.ma25Dev < 0) {
+        if (s.ma25Dev >= -4.0 && s.ma25Dev <= 1.5) {
+          score += 25;
+          reasons.push("25日線押し目・引きつけ圏");
+        } else if (s.ma25Dev < -4.0) {
           score += 15;
-          reasons.push("25日線押し目圏");
-        } else if (s.ma25Dev <= -5) {
-          score += 10;
           reasons.push("売られすぎ反発圏");
-        } else if (s.ma25Dev > 15) {
-          score -= 10;
-          reasons.push("短期過熱注意");
-        }
-      }
-
-      if (s.ma75Dev != null && s.ma75Dev > 0) {
-        score += 10;
-        reasons.push("75日線超え");
-      }
-
-      if (s.per != null && s.per > 0) {
-        if (s.per <= 15) {
-          score += 10;
-          reasons.push("割安PER");
-        } else if (s.per <= 22) {
+        } else if (s.ma25Dev > 1.5 && s.ma25Dev <= 3.0) {
           score += 5;
+          reasons.push("やや上昇済み");
+        } else if (s.ma25Dev > 3.0 && s.ma25Dev <= 8.0) {
+          score -= 10;
+          reasons.push("短期上昇済み注意");
+        } else if (s.ma25Dev > 8.0) {
+          score -= 20;
+          reasons.push("短期過熱・高値警戒");
         }
       }
 
+      // 3. 75日線乖離率（中期線付近は好位置、大幅乖離は高値警戒で減点）
+      if (s.ma75Dev != null) {
+        if (s.ma75Dev >= -3.0 && s.ma75Dev <= 5.0) {
+          score += 10;
+          reasons.push("中期線付近・好位置");
+        } else if (s.ma75Dev > 7.0) {
+          score -= 10;
+          reasons.push("中期線から大幅乖離");
+        }
+      }
+
+      // 4. ファンダメンタルズ（タイミングが同等の場合の補助点）
+      if (s.per != null && s.per > 0 && s.per <= 15) {
+        score += 5;
+        reasons.push("割安PER");
+      }
       if (s.pbr != null && s.pbr > 0 && s.pbr <= 1.5) {
         score += 5;
         reasons.push("低PBR");
       }
-
-      if (s.roe != null) {
-        if (s.roe >= 15) {
-          score += 10;
-          reasons.push("高ROE");
-        } else if (s.roe >= 10) {
-          score += 5;
-        }
+      if (s.roe != null && s.roe >= 15) {
+        score += 5;
+        reasons.push("高ROE");
       }
 
       score = Math.max(0, Math.min(100, score));
