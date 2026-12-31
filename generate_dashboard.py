@@ -12,6 +12,7 @@ dashboard.html 内の JSON データを最新化するスクリプト。
 
 import csv
 import json
+import random
 import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -201,6 +202,57 @@ def update_dashboard_html(html_path: Path, payload: Dict[str, Any]) -> None:
     html_path.write_text(updated_html, encoding="utf-8")
 
 
+def select_daily_topics(
+    topic_companies: List[Dict[str, str]],
+    yf_module: Any,
+    top_n: int = 3,
+    random_n: int = 2,
+) -> List[Dict[str, str]]:
+    """大型関連銘柄プールから、当日の値動きが大きい上位社＋ランダム抽出社を選ぶ。"""
+    if len(topic_companies) <= top_n + random_n:
+        return topic_companies
+
+    tickers = [c["ticker"] for c in topic_companies]
+    movers: List[tuple] = []
+    try:
+        data = yf_module.download(
+            tickers, period="5d", interval="1d", progress=False, threads=True
+        )
+        closes = data["Close"] if "Close" in data else None
+        if closes is not None:
+            for c in topic_companies:
+                t = c["ticker"]
+                if t in closes:
+                    series = closes[t].dropna()
+                    if len(series) >= 2:
+                        curr_v = float(series.iloc[-1])
+                        prev_v = float(series.iloc[-2])
+                        if prev_v > 0:
+                            abs_chg = abs((curr_v - prev_v) / prev_v) * 100.0
+                            movers.append((abs_chg, c))
+    except Exception as exc:
+        print(f"警告: トピックス候補の一括変動判定に失敗したためランダム抽出します ({exc})")
+
+    movers.sort(key=lambda x: x[0], reverse=True)
+    selected: List[Dict[str, str]] = []
+    used_tickers = set()
+
+    for _, comp in movers[:top_n]:
+        copy_c = dict(comp)
+        copy_c["memo"] = f"【本日変動注目】{copy_c.get('memo', '')}"
+        selected.append(copy_c)
+        used_tickers.add(copy_c["ticker"])
+
+    remaining = [c for c in topic_companies if c["ticker"] not in used_tickers]
+    pick_k = min(random_n + max(0, top_n - len(selected)), len(remaining))
+    for comp in random.sample(remaining, k=pick_k):
+        copy_c = dict(comp)
+        copy_c["memo"] = f"【日替わり抽出】{copy_c.get('memo', '')}"
+        selected.append(copy_c)
+
+    return selected
+
+
 def main() -> None:
     try:
         import yfinance as yf
@@ -208,10 +260,17 @@ def main() -> None:
         print("エラー: yfinance がインストールされていません。`pip install yfinance` を実行してください。")
         raise SystemExit(1)
 
-    companies = load_companies(CSV_PATH)
+    all_companies = load_companies(CSV_PATH)
+    main_companies = [c for c in all_companies if (c.get("role") or "main") == "main"]
+    topic_pool = [c for c in all_companies if c.get("role") == "topic"]
+
+    print(f"大型関連銘柄プール（{len(topic_pool)}社）から本日の注目＋ランダム5社を抽出中...")
+    selected_topics = select_daily_topics(topic_pool, yf, top_n=3, random_n=2)
+    target_companies = main_companies + selected_topics
+
     stocks: List[Dict[str, Any]] = []
 
-    for company in companies:
+    for company in target_companies:
         try:
             print(f"取得中: {company['name']} ({company['ticker']})")
             stocks.append(fetch_stock_metrics(company, yf))
