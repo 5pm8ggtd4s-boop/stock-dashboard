@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>毎朝の企業分析ダッシュボード（25社）</title>
+  <style>
+    /* ==========================================================================
+       ベース変数・リセット（Androidスマホ縦画面向けの高視認性ライトテーマ）
+       ========================================================================== */
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --up: #059669;       /* 上昇・プラス（視認性の高いエメラルド） */
+      --up-bg: #ecfdf5;
+      --down: #dc2626;     /* 下落・マイナス（明確なレッド） */
+      --down-bg: #fef2f2;
+      --warn: #d97706;     /* 注目シグナル用アンバー */
+      --warn-bg: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       スティッキーヘッダー＆カテゴリタブ
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge-sample {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fde68a;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .badge-live {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--up-bg);
+      color: var(--up);
+      border: 1px solid #a7f3d0;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    /* カテゴリフィルター（横スクロール可能なピル型タブ） */
+    .category-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-top: 10px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    /* ==========================================================================
+       メインコンテナ＆セクション共通
+       ========================================================================== */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 12px 0;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       最上部：市場センチメント（Fear & Greed Index / 日経平均VI）
+       ========================================================================== */
+    .sentiment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .sentiment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sentiment-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .sentiment-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sentiment-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .sentiment-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+    .sentiment-tag.fear { background: var(--down-bg); color: var(--down); }
+    .sentiment-tag.neutral { background: var(--warn-bg); color: var(--warn); }
+    .sentiment-tag.greed { background: var(--up-bg); color: var(--up); }
+
+    .sentiment-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       上部：今日の注目ピックアップ（横スワイプカード）
+       ========================================================================== */
+    .pickup-section {
+      margin-bottom: 20px;
+    }
+
+    .pickup-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 2px 2px 8px;
+      scrollbar-width: none;
+    }
+    .pickup-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pickup-card {
+      flex: 0 0 82%;
+      max-width: 310px;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .pickup-card:active {
+      transform: scale(0.985);
+    }
+
+    .pickup-card.is-up {
+      border-left: 4px solid var(--up);
+    }
+
+    .pickup-card.is-down {
+      border-left: 4px solid var(--down);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-cat {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .card-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .card-ticker {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .change-badge {
+      flex-shrink: 0;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .change-badge.up {
+      background: var(--up-bg);
+      color: var(--up);
+    }
+    .change-badge.down {
+      background: var(--down-bg);
+      color: var(--down);
+    }
+    .change-badge.flat {
+      background: var(--surface-subtle);
+      color: var(--text-sub);
+    }
+
+    .card-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .card-price {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .signal-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+
+    .signal-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .signal-tag.hot-up {
+      background: var(--up-bg);
+      color: var(--up);
+    }
+
+    .signal-tag.hot-down {
+      background: var(--down-bg);
+      color: var(--down);
+    }
+
+    .card-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+    }
+
+    .metric-cell span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .metric-cell strong {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .empty-pickup {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       下部：全26社サマリー表（左列固定＋横スクロール＋ソート）
+       ========================================================================== */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .sort-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sort-label {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sort-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sort-btn.active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      text-align: right;
+      background: var(--surface);
+    }
+
+    th {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    /* 左端の銘柄名列を固定し、スマホ横スクロール時も企業を見失わない */
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      text-align: left;
+      min-width: 142px;
+      max-width: 155px;
+      border-right: 1px solid var(--border);
+      box-shadow: 2px 0 4px rgba(15, 23, 42, 0.04);
+    }
+
+    th:first-child {
+      z-index: 4;
+      background: var(--surface-subtle);
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:active td {
+      background: #f1f5f9;
+    }
+
+    .td-name {
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+
+    .td-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .dot-signal {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .val-up {
+      color: var(--up);
+      font-weight: 700;
+    }
+
+    .val-down {
+      color: var(--down);
+      font-weight: 700;
+    }
+
+    /* 買いタイミング度バッジ */
+    .buy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .buy-badge.high {
+      background: var(--up-bg);
+      color: var(--up);
+    }
+    .buy-badge.mid {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .buy-badge.low {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .hint-scroll {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 8px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+       銘柄詳細ボトムシート（タップで1社分の詳細を大きく確認）
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 18px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.2);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 0 auto 12px;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .sheet-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .sheet-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sheet-box strong {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--text-main);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- スティッキーヘッダー -->
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="app-title">毎朝の企業分析ダッシュボード</h1>
+        <div class="meta-row">
+          <span id="data-mode-badge" class="badge-sample">サンプルデータ（型）</span>
+          <span id="updated-at">更新: --</span>
+          <span id="total-count">監視: 25社</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- カテゴリ切り替えタブ -->
+    <div class="category-tabs" id="category-tabs"></div>
+  </header>
+
+  <main class="container">
+    <!-- 最上部：市場センチメント（Fear & Greed Index / 日経平均VI） -->
+    <section class="sentiment-grid" id="sentiment-grid"></section>
+
+    <!-- 上部：今日の注目ピックアップ -->
+    <section class="pickup-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          今日の注目ピックアップ
+          <span class="count-pill" id="pickup-count">0件</span>
+        </h2>
+        <span class="section-sub">前日比±3%・MA抜け等</span>
+      </div>
+      <div class="pickup-track" id="pickup-track"></div>
+    </section>
+
+    <!-- 下部：全25社サマリー表 -->
+    <section class="summary-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          全銘柄サマリー表
+          <span class="count-pill" id="table-count">25社</span>
+        </h2>
+        <span class="section-sub">銘柄タップで詳細</span>
+      </div>
+
+      <!-- ソート切り替えバー -->
+      <div class="sort-bar" id="sort-bar">
+        <span class="sort-label">並び替え:</span>
+        <button class="sort-btn active" data-sort="buyScore">買いタイミング順</button>
+        <button class="sort-btn" data-sort="default">カテゴリ順</button>
+        <button class="sort-btn" data-sort="changeDesc">前日比 高い順</button>
+        <button class="sort-btn" data-sort="changeAsc">前日比 低い順</button>
+        <button class="sort-btn" data-sort="ma25Desc">25日乖離 順</button>
+        <button class="sort-btn" data-sort="perAsc">PER 低い順</button>
+        <button class="sort-btn" data-sort="roeDesc">ROE 高い順</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>銘柄 / コード</th>
+                <th>買い度</th>
+                <th>現在値</th>
+                <th>前日比</th>
+                <th>25日乖離</th>
+                <th>75日乖離</th>
+                <th>PER</th>
+                <th>PBR</th>
+                <th>ROE</th>
+              </tr>
+            </thead>
+            <tbody id="summary-tbody"></tbody>
+          </table>
+        </div>
+        <div class="hint-scroll">← 横スクロール可 / タップで詳細（買い度はMA抜け・乖離・割安度からの参考スコア） →</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 銘柄詳細ボトムシート -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div id="modal-content"></div>
+      <button class="close-btn" id="close-modal-btn">閉じる</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       ダッシュボード用データ（generate_dashboard.py により自動置換可能）
+       ========================================================================== -->
+  <script id="dashboard-data" type="application/json">
+  {
+  "isSample": false,
+  "updatedAt": "2026-12-31 11:14 JST",
+  "sentiment": {
+    "fearAndGreed": {
+      "score": 44.4,
+      "diff": -4.8,
+      "rating": "fear",
+      "ratingJa": "恐怖"
+    },
+    "nikkeiVi": {
+      "value": 24.44,
+      "changePct": 27.89,
+      "diff": 5.33
+    }
+  },
+  "stocks": [
+    {
+      "category": "半導体・電子部品・FA",
+      "name": "アドバンテスト",
+      "ticker": "6857.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 27210.0,
+      "changePct": 0.04,
+      "per": 34.5,
+      "pbr": 17.2,
+      "roe": 65.4,
+      "ma25Dev": -0.57,
+      "ma75Dev": -12.68,
+      "signals": []
+    },
+    {
+      "category": "半導体・電子部品・FA",
+      "name": "東京エレクトロン",
+      "ticker": "8035.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 8136.0,
+      "changePct": -1.02,
+      "per": 46.1,
+      "pbr": 8.4,
+      "roe": 33.8,
+      "ma25Dev": -1.82,
+      "ma75Dev": -14.89,
+      "signals": []
+    },
+    {
+      "category": "半導体・電子部品・FA",
+      "name": "信越化学工業",
+      "ticker": "4063.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 5590.0,
+      "changePct": -0.04,
+      "per": 20.6,
+      "pbr": 2.2,
+      "roe": 11.7,
+      "ma25Dev": -1.34,
+      "ma75Dev": -3.06,
+      "signals": []
+    },
+    {
+      "category": "半導体・電子部品・FA",
+      "name": "ファナック",
+      "ticker": "6954.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 6275.0,
+      "changePct": -0.87,
+      "per": 29.6,
+      "pbr": 3.1,
+      "roe": 11.0,
+      "ma25Dev": 9.2,
+      "ma75Dev": 9.36,
+      "signals": []
+    },
+    {
+      "category": "半導体・電子部品・FA",
+      "name": "安川電機",
+      "ticker": "6506.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 4483.0,
+      "changePct": -1.17,
+      "per": 32.7,
+      "pbr": 2.3,
+      "roe": 7.6,
+      "ma25Dev": 13.63,
+      "ma75Dev": 9.42,
+      "signals": []
+    },
+    {
+      "category": "半導体・電子部品・FA",
+      "name": "ハーモニック・ドライブ・システムズ",
+      "ticker": "6324.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 6911.0,
+      "changePct": -2.66,
+      "per": 157.6,
+      "pbr": 7.8,
+      "roe": 5.3,
+      "ma25Dev": 29.84,
+      "ma75Dev": 28.41,
+      "signals": []
+    },
+    {
+      "category": "電線・電力インフラ・重工",
+      "name": "フジクラ",
+      "ticker": "5803.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 2553.5,
+      "changePct": 1.25,
+      "per": 15.6,
+      "pbr": 6.1,
+      "roe": 45.1,
+      "ma25Dev": 7.34,
+      "ma75Dev": -29.05,
+      "signals": []
+    },
+    {
+      "category": "電線・電力インフラ・重工",
+      "name": "古河電気工業",
+      "ticker": "5801.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 2083.0,
+      "changePct": -0.69,
+      "per": 11.7,
+      "pbr": 3.2,
+      "roe": 28.4,
+      "ma25Dev": 2.24,
+      "ma75Dev": -25.13,
+      "signals": []
+    },
+    {
+      "category": "電線・電力インフラ・重工",
+      "name": "住友電気工業",
+      "ticker": "5802.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 1589.0,
+      "changePct": -0.44,
+      "per": 16.0,
+      "pbr": 1.7,
+      "roe": 16.2,
+      "ma25Dev": 6.36,
+      "ma75Dev": -9.96,
+      "signals": []
+    },
+    {
+      "category": "電線・電力インフラ・重工",
+      "name": "ダイヘン",
+      "ticker": "6622.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 2522.0,
+      "changePct": -2.25,
+      "per": 18.4,
+      "pbr": 1.9,
+      "roe": 10.6,
+      "ma25Dev": 11.43,
+      "ma75Dev": 7.42,
+      "signals": []
+    },
+    {
+      "category": "電線・電力インフラ・重工",
+      "name": "東光高岳",
+      "ticker": "6617.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 5540.0,
+      "changePct": -1.25,
+      "per": 7.9,
+      "pbr": 1.2,
+      "roe": 17.1,
+      "ma25Dev": 8.56,
+      "ma75Dev": -5.08,
+      "signals": []
+    },
+    {
+      "category": "電線・電力インフラ・重工",
+      "name": "三菱重工業",
+      "ticker": "7011.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 3541.0,
+      "changePct": -0.59,
+      "per": 38.9,
+      "pbr": 3.7,
+      "roe": 14.7,
+      "ma25Dev": 12.82,
+      "ma75Dev": 5.03,
+      "signals": []
+    },
+    {
+      "category": "電線・電力インフラ・重工",
+      "name": "川崎重工業",
+      "ticker": "7012.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 2047.0,
+      "changePct": -0.15,
+      "per": 14.4,
+      "pbr": 1.8,
+      "roe": 13.0,
+      "ma25Dev": 12.93,
+      "ma75Dev": 0.63,
+      "signals": []
+    },
+    {
+      "category": "電線・電力インフラ・重工",
+      "name": "IHI",
+      "ticker": "7013.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 2856.5,
+      "changePct": -0.63,
+      "per": 16.0,
+      "pbr": 4.2,
+      "roe": 29.5,
+      "ma25Dev": 10.18,
+      "ma75Dev": 12.14,
+      "signals": []
+    },
+    {
+      "category": "外食・小売",
+      "name": "物語コーポレーション",
+      "ticker": "3097.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 5160.0,
+      "changePct": -0.19,
+      "per": 21.5,
+      "pbr": 4.1,
+      "roe": 20.4,
+      "ma25Dev": -4.29,
+      "ma75Dev": -8.51,
+      "signals": []
+    },
+    {
+      "category": "外食・小売",
+      "name": "丸千代山岡家",
+      "ticker": "3399.T",
+      "market": "東証スタンダード",
+      "currency": "JPY",
+      "price": 4665.0,
+      "changePct": 1.97,
+      "per": 22.0,
+      "pbr": 7.5,
+      "roe": 7.9,
+      "ma25Dev": -4.05,
+      "ma75Dev": -2.74,
+      "signals": []
+    },
+    {
+      "category": "外食・小売",
+      "name": "フード＆ライフカンパニーズ",
+      "ticker": "3563.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 4923.0,
+      "changePct": 1.46,
+      "per": 33.2,
+      "pbr": 8.5,
+      "roe": 30.1,
+      "ma25Dev": -6.78,
+      "ma75Dev": -9.85,
+      "signals": []
+    },
+    {
+      "category": "外食・小売",
+      "name": "ハイデイ日高",
+      "ticker": "7611.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 3550.0,
+      "changePct": 1.28,
+      "per": 25.4,
+      "pbr": 4.8,
+      "roe": 20.0,
+      "ma25Dev": 3.89,
+      "ma75Dev": 10.66,
+      "signals": []
+    },
+    {
+      "category": "外食・小売",
+      "name": "王将フードサービス",
+      "ticker": "9936.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 2914.0,
+      "changePct": 0.1,
+      "per": 26.8,
+      "pbr": 2.3,
+      "roe": 9.2,
+      "ma25Dev": -0.54,
+      "ma75Dev": -0.55,
+      "signals": []
+    },
+    {
+      "category": "外食・小売",
+      "name": "ゼンショーHD",
+      "ticker": "7550.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 11995.0,
+      "changePct": 1.18,
+      "per": 34.7,
+      "pbr": 5.2,
+      "roe": 18.3,
+      "ma25Dev": -4.33,
+      "ma75Dev": -1.21,
+      "signals": []
+    },
+    {
+      "category": "通信・高配当・不動産",
+      "name": "NTT",
+      "ticker": "9432.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 187.5,
+      "changePct": 2.8,
+      "per": 15.9,
+      "pbr": 1.5,
+      "roe": 9.8,
+      "ma25Dev": 6.83,
+      "ma75Dev": 8.59,
+      "signals": []
+    },
+    {
+      "category": "通信・高配当・不動産",
+      "name": "JT",
+      "ticker": "2914.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 6169.0,
+      "changePct": 0.98,
+      "per": 17.9,
+      "pbr": 2.7,
+      "roe": 14.7,
+      "ma25Dev": 3.4,
+      "ma75Dev": -4.4,
+      "signals": []
+    },
+    {
+      "category": "通信・高配当・不動産",
+      "name": "住友不動産",
+      "ticker": "8830.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 3730.0,
+      "changePct": 0.11,
+      "per": 14.8,
+      "pbr": 1.3,
+      "roe": 9.5,
+      "ma25Dev": 4.28,
+      "ma75Dev": 10.84,
+      "signals": []
+    },
+    {
+      "category": "通信・高配当・不動産",
+      "name": "野村不動産HD",
+      "ticker": "3231.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 933.1,
+      "changePct": 0.51,
+      "per": 10.1,
+      "pbr": 1.0,
+      "roe": 10.1,
+      "ma25Dev": 3.78,
+      "ma75Dev": 5.01,
+      "signals": []
+    },
+    {
+      "category": "通信・高配当・不動産",
+      "name": "積水ハウス",
+      "ticker": "1928.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "price": 3352.0,
+      "changePct": 0.6,
+      "per": 8.7,
+      "pbr": 1.0,
+      "roe": 12.0,
+      "ma25Dev": 0.94,
+      "ma75Dev": -1.26,
+      "signals": []
+    }
+  ]
+}
+  </script>
+
+  <script>
+    // ==========================================================================
+    // ダッシュボード描画・フィルタ・ソート・詳細モーダル制御
+    // ==========================================================================
+    const rawData = JSON.parse(document.getElementById("dashboard-data").textContent);
+    const stocks = rawData.stocks || [];
+
+    // 状態管理（初期表示は上から買いタイミング順）
+    let currentCategory = "すべて";
+    let currentSort = "buyScore";
+
+    // カテゴリ一覧をデータから順序通りに抽出
+    const categories = ["すべて", ...Array.from(new Set(stocks.map(s => s.category)))];
+
+    // ヘッダー情報の反映
+    const modeBadge = document.getElementById("data-mode-badge");
+    if (rawData.isSample) {
+      modeBadge.textContent = "サンプルデータ（型）";
+      modeBadge.className = "badge-sample";
+    } else {
+      modeBadge.textContent = "市場データ取得済";
+      modeBadge.className = "badge-live";
+    }
+    document.getElementById("updated-at").textContent = `更新: ${rawData.updatedAt}`;
+    document.getElementById("total-count").textContent = `監視: ${stocks.length}社`;
+
+    // 市場センチメント（Fear & Greed / 日経平均VI）描画
+    function renderSentiment() {
+      const grid = document.getElementById("sentiment-grid");
+      const sent = rawData.sentiment || {};
+      const fg = sent.fearAndGreed;
+      const vi = sent.nikkeiVi;
+
+      // Fear & Greed カード
+      let fgVal = "--", fgTag = "未取得", fgCls = "", fgSub = "前日比: --";
+      if (fg && fg.score != null) {
+        fgVal = Number(fg.score).toFixed(1);
+        fgTag = fg.ratingJa || fg.rating || "-";
+        if (fg.score < 45) fgCls = "fear";
+        else if (fg.score <= 55) fgCls = "neutral";
+        else fgCls = "greed";
+        if (fg.diff != null) {
+          const sign = fg.diff > 0 ? "+" : "";
+          fgSub = `前日比: <span class="${getColorClass(fg.diff)}">${sign}${Number(fg.diff).toFixed(1)}pt</span>`;
+        }
+      }
+
+      // 日経平均VI カード
+      let viVal = "--", viTag = "未取得", viCls = "", viSub = "前日比: --";
+      if (vi && vi.value != null) {
+        viVal = Number(vi.value).toFixed(2);
+        if (vi.value >= 30) { viTag = "警戒"; viCls = "fear"; }
+        else if (vi.value >= 20) { viTag = "やや警戒"; viCls = "neutral"; }
+        else { viTag = "安定"; viCls = "greed"; }
+        if (vi.changePct != null) {
+          viSub = `前日比: <span class="${getColorClass(vi.changePct)}">${formatSignedPct(vi.changePct)}</span>`;
+        }
+      }
+
+      grid.innerHTML = `
+        <div class="sentiment-card">
+          <div class="sentiment-label">Fear &amp; Greed Index</div>
+          <div class="sentiment-main">
+            <span class="sentiment-val tabular">${fgVal}</span>
+            <span class="sentiment-tag ${fgCls}">${fgTag}</span>
+          </div>
+          <div class="sentiment-sub tabular">${fgSub}</div>
+        </div>
+        <div class="sentiment-card">
+          <div class="sentiment-label">日経平均VI（恐怖指数）</div>
+          <div class="sentiment-main">
+            <span class="sentiment-val tabular">${viVal}</span>
+            <span class="sentiment-tag ${viCls}">${viTag}</span>
+          </div>
+          <div class="sentiment-sub tabular">${viSub}</div>
+        </div>
+      `;
+    }
+
+    // 数値フォーマット用ヘルパー
+    function formatPrice(price, currency) {
+      if (price == null) return "-";
+      if (currency === "USD") {
+        return `$${Number(price).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+      const digits = price < 500 ? 1 : 0;
+      return `¥${Number(price).toLocaleString("ja-JP", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+    }
+
+    function formatSignedPct(val) {
+      if (val == null) return "-";
+      const sign = val > 0 ? "+" : "";
+      return `${sign}${Number(val).toFixed(2)}%`;
+    }
+
+    function formatNum(val, suffix = "") {
+      if (val == null) return "-";
+      return `${Number(val).toFixed(1)}${suffix}`;
+    }
+
+    function getColorClass(val) {
+      if (val > 0) return "val-up";
+      if (val < 0) return "val-down";
+      return "";
+    }
+
+    // 注目銘柄判定（前日比±3%以上、またはシグナルあり）
+    function isPickupStock(stock) {
+      return Math.abs(stock.changePct || 0) >= 3.0 || (stock.signals && stock.signals.length > 0);
+    }
+
+    // 買いタイミングスコア算出（テクニカル＋割安・収益指標の参考スコア）
+    function evaluateBuyTiming(s) {
+      let score = 0;
+      const reasons = [];
+      const sigs = s.signals || [];
+
+      if (sigs.includes("25日線上抜け")) {
+        score += 30;
+        reasons.push("25日線上抜け");
+      }
+      if (sigs.includes("75日線上抜け")) {
+        score += 25;
+        reasons.push("75日線上抜け");
+      }
+
+      if (s.ma25Dev != null) {
+        if (s.ma25Dev >= 0 && s.ma25Dev <= 5) {
+          score += 20;
+          reasons.push("25日線付近・上昇基調");
+        } else if (s.ma25Dev > -3 && s.ma25Dev < 0) {
+          score += 15;
+          reasons.push("25日線押し目圏");
+        } else if (s.ma25Dev <= -5) {
+          score += 10;
+          reasons.push("売られすぎ反発圏");
+        } else if (s.ma25Dev > 15) {
+          score -= 10;
+          reasons.push("短期過熱注意");
+        }
+      }
+
+      if (s.ma75Dev != null && s.ma75Dev > 0) {
+        score += 10;
+        reasons.push("75日線超え");
+      }
+
+      if (s.per != null && s.per > 0) {
+        if (s.per <= 15) {
+          score += 10;
+          reasons.push("割安PER");
+        } else if (s.per <= 22) {
+          score += 5;
+        }
+      }
+
+      if (s.pbr != null && s.pbr > 0 && s.pbr <= 1.5) {
+        score += 5;
+        reasons.push("低PBR");
+      }
+
+      if (s.roe != null) {
+        if (s.roe >= 15) {
+          score += 10;
+          reasons.push("高ROE");
+        } else if (s.roe >= 10) {
+          score += 5;
+        }
+      }
+
+      score = Math.max(0, Math.min(100, score));
+      let tier = "low";
+      let label = "様子見";
+      if (score >= 45) {
+        tier = "high";
+        label = "好機";
+      } else if (score >= 25) {
+        tier = "mid";
+        label = "注目";
+      }
+      return { score, tier, label, reasons };
+    }
+
+    // カテゴリタブ描画
+    function renderTabs() {
+      const tabsEl = document.getElementById("category-tabs");
+      tabsEl.innerHTML = "";
+      categories.forEach(cat => {
+        const count = cat === "すべて" ? stocks.length : stocks.filter(s => s.category === cat).length;
+        const btn = document.createElement("button");
+        btn.className = `tab-btn ${cat === currentCategory ? "active" : ""}`;
+        btn.textContent = `${cat} (${count})`;
+        btn.addEventListener("click", () => {
+          currentCategory = cat;
+          renderTabs();
+          renderDashboard();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    // ソート適用
+    function sortStocks(list) {
+      const copy = [...list];
+      switch (currentSort) {
+        case "buyScore":
+          return copy.sort((a, b) => {
+            const diff = evaluateBuyTiming(b).score - evaluateBuyTiming(a).score;
+            if (diff !== 0) return diff;
+            return (b.roe ?? -999) - (a.roe ?? -999);
+          });
+        case "changeDesc":
+          return copy.sort((a, b) => (b.changePct ?? -999) - (a.changePct ?? -999));
+        case "changeAsc":
+          return copy.sort((a, b) => (a.changePct ?? 999) - (b.changePct ?? 999));
+        case "ma25Desc":
+          return copy.sort((a, b) => (b.ma25Dev ?? -999) - (a.ma25Dev ?? -999));
+        case "perAsc":
+          return copy.sort((a, b) => (a.per ?? 9999) - (b.per ?? 9999));
+        case "roeDesc":
+          return copy.sort((a, b) => (b.roe ?? -999) - (a.roe ?? -999));
+        default:
+          return copy;
+      }
+    }
+
+    // 注目ピックアップカード描画
+    function renderPickups(filtered) {
+      const pickups = filtered.filter(isPickupStock)
+        .sort((a, b) => Math.abs(b.changePct || 0) - Math.abs(a.changePct || 0));
+
+      document.getElementById("pickup-count").textContent = `${pickups.length}件`;
+      const track = document.getElementById("pickup-track");
+      track.innerHTML = "";
+
+      if (pickups.length === 0) {
+        track.innerHTML = `<div class="empty-pickup">このカテゴリで本日大きく動いた銘柄はありません。</div>`;
+        return;
+      }
+
+      pickups.forEach(s => {
+        const card = document.createElement("div");
+        const dirClass = s.changePct > 0 ? "is-up" : (s.changePct < 0 ? "is-down" : "");
+        const badgeDir = s.changePct > 0 ? "up" : (s.changePct < 0 ? "down" : "flat");
+        card.className = `pickup-card ${dirClass}`;
+
+        // シグナルタグ生成
+        const tags = [...(s.signals || [])];
+        if (Math.abs(s.changePct || 0) >= 3.0 && !tags.some(t => t.includes("前日比"))) {
+          tags.unshift(s.changePct > 0 ? "前日比 +3%以上" : "前日比 -3%以上");
+        }
+
+        const tagsHtml = tags.map(tag => {
+          let cls = "signal-tag";
+          if (tag.includes("+") || tag.includes("上抜け")) cls += " hot-up";
+          else if (tag.includes("-") || tag.includes("下抜け")) cls += " hot-down";
+          return `<span class="${cls}">${tag}</span>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="card-cat">${s.category}</div>
+              <div class="card-name">${s.name}</div>
+              <div class="card-ticker">${s.ticker} / ${s.market}</div>
+            </div>
+            <div class="change-badge ${badgeDir} tabular">${formatSignedPct(s.changePct)}</div>
+          </div>
+          <div class="card-price-row">
+            <div class="card-price tabular">${formatPrice(s.price, s.currency)}</div>
+          </div>
+          <div class="signal-list">${tagsHtml}</div>
+          <div class="card-metrics tabular">
+            <div class="metric-cell"><span>25日乖離</span><strong class="${getColorClass(s.ma25Dev)}">${formatSignedPct(s.ma25Dev)}</strong></div>
+            <div class="metric-cell"><span>PER / PBR</span><strong>${formatNum(s.per, "倍")} / ${formatNum(s.pbr, "倍")}</strong></div>
+            <div class="metric-cell"><span>ROE</span><strong>${formatNum(s.roe, "%")}</strong></div>
+          </div>
+        `;
+        card.addEventListener("click", () => openDetailModal(s));
+        track.appendChild(card);
+      });
+    }
+
+    // 全銘柄サマリー表描画
+    function renderTable(filtered) {
+      const sorted = sortStocks(filtered);
+      document.getElementById("table-count").textContent = `${sorted.length}社`;
+      const tbody = document.getElementById("summary-tbody");
+      tbody.innerHTML = "";
+
+      sorted.forEach(s => {
+        const tr = document.createElement("tr");
+        const hasSig = isPickupStock(s);
+        const buyInfo = evaluateBuyTiming(s);
+        tr.innerHTML = `
+          <td>
+            <span class="td-name">${s.name}</span>
+            <span class="td-sub">${hasSig ? '<span class="dot-signal"></span>' : ''}${s.ticker}</span>
+          </td>
+          <td class="tabular"><span class="buy-badge ${buyInfo.tier}">${buyInfo.score}pt ${buyInfo.label}</span></td>
+          <td class="tabular"><strong>${formatPrice(s.price, s.currency)}</strong></td>
+          <td class="tabular ${getColorClass(s.changePct)}">${formatSignedPct(s.changePct)}</td>
+          <td class="tabular ${getColorClass(s.ma25Dev)}">${formatSignedPct(s.ma25Dev)}</td>
+          <td class="tabular ${getColorClass(s.ma75Dev)}">${formatSignedPct(s.ma75Dev)}</td>
+          <td class="tabular">${formatNum(s.per, "倍")}</td>
+          <td class="tabular">${formatNum(s.pbr, "倍")}</td>
+          <td class="tabular">${formatNum(s.roe, "%")}</td>
+        `;
+        tr.addEventListener("click", () => openDetailModal(s));
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 銘柄詳細モーダル表示
+    const modal = document.getElementById("detail-modal");
+    function openDetailModal(s) {
+      const badgeDir = s.changePct > 0 ? "up" : (s.changePct < 0 ? "down" : "flat");
+      const buyInfo = evaluateBuyTiming(s);
+      const reasonTags = [...new Set([...(s.signals || []), ...buyInfo.reasons])];
+      const signalsHtml = reasonTags.length > 0
+        ? `<div class="signal-list" style="margin-top:10px;">${reasonTags.map(t => `<span class="signal-tag">${t}</span>`).join("")}</div>`
+        : "";
+
+      document.getElementById("modal-content").innerHTML = `
+        <div class="card-top">
+          <div>
+            <div class="card-cat">${s.category}</div>
+            <div class="card-name" style="font-size:18px;">${s.name}</div>
+            <div class="card-ticker">${s.ticker} ・ ${s.market}</div>
+          </div>
+          <div class="change-badge ${badgeDir} tabular">${formatSignedPct(s.changePct)}</div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
+          <div class="card-price tabular" style="font-size:24px;">${formatPrice(s.price, s.currency)}</div>
+          <span class="buy-badge ${buyInfo.tier} tabular" style="font-size:13px; padding:4px 10px;">買い度 ${buyInfo.score}pt（${buyInfo.label}）</span>
+        </div>
+        ${signalsHtml}
+        <div class="sheet-grid tabular">
+          <div class="sheet-box"><span>25日移動平均線 乖離率</span><strong class="${getColorClass(s.ma25Dev)}">${formatSignedPct(s.ma25Dev)}</strong></div>
+          <div class="sheet-box"><span>75日移動平均線 乖離率</span><strong class="${getColorClass(s.ma75Dev)}">${formatSignedPct(s.ma75Dev)}</strong></div>
+          <div class="sheet-box"><span>PER（株価収益率）</span><strong>${formatNum(s.per, "倍")}</strong></div>
+          <div class="sheet-box"><span>PBR（株価純資産倍率）</span><strong>${formatNum(s.pbr, "倍")}</strong></div>
+          <div class="sheet-box"><span>ROE（自己資本利益率）</span><strong>${formatNum(s.roe, "%")}</strong></div>
+          <div class="sheet-box"><span>通貨 / 市場</span><strong>${s.currency} / ${s.market}</strong></div>
+        </div>
+      `;
+      modal.classList.add("open");
+    }
+
+    modal.addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("close-modal-btn").addEventListener("click", () => modal.classList.remove("open"));
+
+    // ソートボタンのイベント設定
+    document.querySelectorAll(".sort-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentSort = btn.dataset.sort;
+        renderDashboard();
+      });
+    });
+
+    // 全体再描画
+    function renderDashboard() {
+      const filtered = currentCategory === "すべて"
+        ? stocks
+        : stocks.filter(s => s.category === currentCategory);
+      renderPickups(filtered);
+      renderTable(filtered);
+    }
+
+    // 初期描画
+    renderSentiment();
+    renderTabs();
+    renderDashboard();
+  </script>
+</body>
+</html>
