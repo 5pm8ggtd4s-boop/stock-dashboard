@@ -704,6 +704,33 @@
       position: relative;
     }
 
+    /* 大型関連銘柄（トピックス）セクション＆備考列 */
+    .topics-section {
+      margin-top: 24px;
+    }
+    .td-memo {
+      text-align: left !important;
+      white-space: normal !important;
+      min-width: 190px;
+      max-width: 260px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-sub);
+    }
+    .memo-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .memo-box strong {
+      color: var(--text-main);
+      margin-right: 4px;
+    }
+
     /* 買いタイミング度バッジ */
     .buy-badge {
       display: inline-flex;
@@ -1029,6 +1056,41 @@
         </div>
       </div>
     </section>
+
+    <!-- 最下部：大型関連銘柄（トピックス） -->
+    <section class="topics-section" id="topics-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          大型関連銘柄（トピックス）
+          <span class="count-pill" id="topics-count">0社</span>
+        </h2>
+        <span class="section-sub">市場・主要取引先の参考動向</span>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>銘柄 / コード</th>
+                <th>買い度</th>
+                <th>現在値</th>
+                <th>前日比</th>
+                <th>25日乖離</th>
+                <th>75日乖離</th>
+                <th>PER</th>
+                <th>PBR</th>
+                <th>ROE</th>
+                <th style="text-align:left;">備考</th>
+              </tr>
+            </thead>
+            <tbody id="topics-tbody"></tbody>
+          </table>
+        </div>
+        <div class="hint-scroll">
+          <span class="hint-mobile-only">← 横スクロール可（右端に備考あり） / </span>タップで詳細表示<span class="hint-mobile-only"> →</span>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- 銘柄詳細ボトムシート（PCでは中央ダイアログ） -->
@@ -1047,11 +1109,11 @@
   <script id="dashboard-data" type="application/json">
   {
   "isSample": false,
-  "updatedAt": "2026-12-31 12:39 JST",
+  "updatedAt": "2026-12-31 14:11 JST",
   "sentiment": {
     "fearAndGreed": {
       "score": 44.4,
-      "diff": -4.8,
+      "diff": -0.0,
       "rating": "fear",
       "ratingJa": "恐怖"
     },
@@ -1068,6 +1130,8 @@
       "ticker": "6857.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 27210.0,
       "changePct": 0.04,
       "per": 34.5,
@@ -1083,9 +1147,11 @@
       "ticker": "8035.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 8136.0,
       "changePct": -1.02,
-      "per": 46.1,
+      "per": 45.7,
       "pbr": 8.4,
       "roe": 33.8,
       "ma25Dev": -1.82,
@@ -1098,6 +1164,8 @@
       "ticker": "4063.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 5590.0,
       "changePct": -0.04,
       "per": 20.6,
@@ -1113,9 +1181,11 @@
       "ticker": "6954.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 6275.0,
       "changePct": -0.87,
-      "per": 29.6,
+      "per": 29.4,
       "pbr": 3.1,
       "roe": 11.0,
       "ma25Dev": 9.2,
@@ -1128,9 +1198,11 @@
       "ticker": "6506.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 4483.0,
       "changePct": -1.17,
-      "per": 32.7,
+      "per": 32.4,
       "pbr": 2.3,
       "roe": 7.6,
       "ma25Dev": 13.63,
@@ -1143,9 +1215,11 @@
       "ticker": "6324.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 6911.0,
       "changePct": -2.66,
-      "per": 157.6,
+      "per": 153.4,
       "pbr": 7.8,
       "roe": 5.3,
       "ma25Dev": 29.84,
@@ -1158,9 +1232,11 @@
       "ticker": "6920.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 37700.0,
       "changePct": -0.4,
-      "per": 49.1,
+      "per": 48.9,
       "pbr": 14.1,
       "roe": 31.1,
       "ma25Dev": 2.25,
@@ -1175,6 +1251,8 @@
       "ticker": "285A.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 9081.0,
       "changePct": 4.09,
       "per": 12.2,
@@ -1192,6 +1270,8 @@
       "ticker": "5803.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 2553.5,
       "changePct": 1.25,
       "per": 15.6,
@@ -1207,6 +1287,8 @@
       "ticker": "5801.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 2083.0,
       "changePct": -0.69,
       "per": 11.7,
@@ -1222,9 +1304,11 @@
       "ticker": "5802.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 1589.0,
       "changePct": -0.44,
-      "per": 16.0,
+      "per": 15.9,
       "pbr": 1.7,
       "roe": 16.2,
       "ma25Dev": 6.36,
@@ -1237,6 +1321,8 @@
       "ticker": "6622.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 2522.0,
       "changePct": -2.25,
       "per": 18.4,
@@ -1252,9 +1338,11 @@
       "ticker": "6617.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 5540.0,
       "changePct": -1.25,
-      "per": 7.9,
+      "per": 7.8,
       "pbr": 1.2,
       "roe": 17.1,
       "ma25Dev": 8.56,
@@ -1267,9 +1355,11 @@
       "ticker": "6504.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 12870.0,
       "changePct": -0.62,
-      "per": 16.8,
+      "per": 16.7,
       "pbr": 2.3,
       "roe": 14.7,
       "ma25Dev": 9.49,
@@ -1282,6 +1372,8 @@
       "ticker": "6508.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 8675.0,
       "changePct": 0.15,
       "per": 13.0,
@@ -1297,9 +1389,11 @@
       "ticker": "7011.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 3541.0,
       "changePct": -0.59,
-      "per": 38.9,
+      "per": 38.7,
       "pbr": 3.7,
       "roe": 14.7,
       "ma25Dev": 12.82,
@@ -1312,6 +1406,8 @@
       "ticker": "7012.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 2047.0,
       "changePct": -0.15,
       "per": 14.4,
@@ -1327,9 +1423,11 @@
       "ticker": "7013.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 2856.5,
       "changePct": -0.63,
-      "per": 16.0,
+      "per": 15.9,
       "pbr": 4.2,
       "roe": 29.5,
       "ma25Dev": 10.18,
@@ -1342,9 +1440,11 @@
       "ticker": "3399.T",
       "market": "東証スタンダード",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 4665.0,
       "changePct": 1.97,
-      "per": 22.0,
+      "per": 22.5,
       "pbr": 7.5,
       "roe": 7.9,
       "ma25Dev": -4.05,
@@ -1357,9 +1457,11 @@
       "ticker": "3563.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 4923.0,
       "changePct": 1.46,
-      "per": 33.2,
+      "per": 33.7,
       "pbr": 8.5,
       "roe": 30.1,
       "ma25Dev": -6.78,
@@ -1372,9 +1474,11 @@
       "ticker": "9432.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 187.5,
       "changePct": 2.8,
-      "per": 15.9,
+      "per": 16.3,
       "pbr": 1.5,
       "roe": 9.8,
       "ma25Dev": 6.83,
@@ -1387,9 +1491,11 @@
       "ticker": "2914.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 6169.0,
       "changePct": 0.98,
-      "per": 17.9,
+      "per": 18.1,
       "pbr": 2.7,
       "roe": 14.7,
       "ma25Dev": 3.4,
@@ -1402,6 +1508,8 @@
       "ticker": "8830.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 3730.0,
       "changePct": 0.11,
       "per": 14.8,
@@ -1417,6 +1525,8 @@
       "ticker": "3231.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 933.1,
       "changePct": 0.51,
       "per": 10.1,
@@ -1432,13 +1542,100 @@
       "ticker": "1928.T",
       "market": "東証プライム",
       "currency": "JPY",
+      "role": "main",
+      "memo": "",
       "price": 3352.0,
       "changePct": 0.6,
-      "per": 8.7,
+      "per": 8.8,
       "pbr": 1.0,
       "roe": 12.0,
       "ma25Dev": 0.94,
       "ma75Dev": -1.26,
+      "signals": []
+    },
+    {
+      "category": "大型関連銘柄",
+      "name": "日立製作所",
+      "ticker": "6501.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "role": "topic",
+      "memo": "電力インフラ・送配電・ITの国内筆頭（重工・電線関連の指標）",
+      "price": 6008.0,
+      "changePct": 0.99,
+      "per": 36.2,
+      "pbr": 4.1,
+      "roe": 12.3,
+      "ma25Dev": 6.95,
+      "ma75Dev": 11.01,
+      "signals": []
+    },
+    {
+      "category": "大型関連銘柄",
+      "name": "キーエンス",
+      "ticker": "6861.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "role": "topic",
+      "memo": "FA・センサー・半導体設備投資の温度感を測る代表株",
+      "price": 15575.0,
+      "changePct": -0.26,
+      "per": 34.7,
+      "pbr": 5.1,
+      "roe": 15.6,
+      "ma25Dev": 2.15,
+      "ma75Dev": 1.38,
+      "signals": []
+    },
+    {
+      "category": "大型関連銘柄",
+      "name": "トヨタ自動車",
+      "ticker": "7203.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "role": "topic",
+      "memo": "日本株・製造業全体の筆頭銘柄（為替・景気感応度の指標）",
+      "price": 3627.0,
+      "changePct": 2.05,
+      "per": 10.5,
+      "pbr": 1.1,
+      "roe": 11.6,
+      "ma25Dev": 5.23,
+      "ma75Dev": 12.61,
+      "signals": []
+    },
+    {
+      "category": "大型関連銘柄",
+      "name": "ソニーグループ",
+      "ticker": "6758.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "role": "topic",
+      "memo": "半導体イメージセンサー・大型テックの代表株",
+      "price": 4284.0,
+      "changePct": 0.54,
+      "per": 20.3,
+      "pbr": 2.9,
+      "roe": 15.0,
+      "ma25Dev": 1.14,
+      "ma75Dev": 5.76,
+      "signals": []
+    },
+    {
+      "category": "大型関連銘柄",
+      "name": "三菱UFJ FG",
+      "ticker": "8306.T",
+      "market": "東証プライム",
+      "currency": "JPY",
+      "role": "topic",
+      "memo": "金利動向・不動産/高配当セクターへの資金循環の指標",
+      "price": 3100.0,
+      "changePct": 0.0,
+      "per": 12.7,
+      "pbr": 1.5,
+      "roe": 9.6,
+      "ma25Dev": -0.69,
+      "ma75Dev": -7.38,
       "signals": []
     }
   ]
@@ -1450,7 +1647,9 @@
     // ダッシュボード描画・フィルタ・ソート・詳細モーダル制御
     // ==========================================================================
     const rawData = JSON.parse(document.getElementById("dashboard-data").textContent);
-    const stocks = rawData.stocks || [];
+    const allStocks = rawData.stocks || [];
+    const stocks = allStocks.filter(s => (s.role || "main") === "main");
+    const topicStocks = allStocks.filter(s => s.role === "topic");
 
     // 状態管理（初期表示は上から買いタイミング順）
     let currentCategory = "すべて";
@@ -1764,17 +1963,14 @@
       });
     }
 
-    // 全銘柄サマリー表描画
-    function renderTable(filtered) {
-      const sorted = sortStocks(filtered);
-      document.getElementById("table-count").textContent = `${sorted.length}社`;
-      const tbody = document.getElementById("summary-tbody");
-      tbody.innerHTML = "";
-
-      sorted.forEach(s => {
+    // 共通テーブル行描画ヘルパー（監視銘柄・大型関連銘柄で共用）
+    function renderTableRows(list, tbodyEl, includeMemo) {
+      tbodyEl.innerHTML = "";
+      list.forEach(s => {
         const tr = document.createElement("tr");
         const hasSig = isPickupStock(s);
         const buyInfo = evaluateBuyTiming(s);
+        const memoTd = includeMemo ? `<td class="td-memo">${s.memo || "-"}</td>` : "";
         tr.innerHTML = `
           <td>
             <span class="td-name">${s.name}</span>
@@ -1793,10 +1989,30 @@
           <td class="tabular">${formatNum(s.per, "倍")}</td>
           <td class="tabular">${formatNum(s.pbr, "倍")}</td>
           <td class="tabular">${formatNum(s.roe, "%")}</td>
+          ${memoTd}
         `;
         tr.addEventListener("click", () => openDetailModal(s));
-        tbody.appendChild(tr);
+        tbodyEl.appendChild(tr);
       });
+    }
+
+    // 全銘柄サマリー表描画
+    function renderTable(filtered) {
+      const sorted = sortStocks(filtered);
+      document.getElementById("table-count").textContent = `${sorted.length}社`;
+      renderTableRows(sorted, document.getElementById("summary-tbody"), false);
+    }
+
+    // 大型関連銘柄（トピックス）表描画
+    function renderTopics() {
+      const section = document.getElementById("topics-section");
+      if (topicStocks.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+      section.style.display = "block";
+      document.getElementById("topics-count").textContent = `${topicStocks.length}社`;
+      renderTableRows(sortStocks(topicStocks), document.getElementById("topics-tbody"), true);
     }
 
     // 銘柄詳細モーダル表示
@@ -1820,6 +2036,10 @@
       const yahooUrl = `https://finance.yahoo.co.jp/quote/${s.ticker}`;
       const kabutanUrl = `https://kabutan.jp/stock/?code=${code4}`;
 
+      const memoHtml = s.memo
+        ? `<div class="memo-box"><strong>備考:</strong>${s.memo}</div>`
+        : "";
+
       document.getElementById("modal-content").innerHTML = `
         <div class="card-top" style="padding-right:36px;">
           <div>
@@ -1834,6 +2054,7 @@
           <span class="buy-badge ${buyInfo.tier} tabular" style="font-size:13px; padding:4px 10px;">買い度 ${buyInfo.score} / 100pt（${buyInfo.label}）</span>
         </div>
         ${signalsHtml}
+        ${memoHtml}
         <div class="sheet-grid tabular">
           <div class="sheet-box"><span>25日移動平均線 乖離率</span>${renderDevCell(s.ma25Dev)}</div>
           <div class="sheet-box"><span>75日移動平均線 乖離率</span>${renderDevCell(s.ma75Dev)}</div>
@@ -1843,8 +2064,8 @@
           <div class="sheet-box"><span>注目ステータス</span><strong>${isPickupStock(s) ? "本日ピックアップ" : "通常監視"}</strong></div>
         </div>
         <div class="ext-links">
-          <a class="ext-link-btn" href="${yahooUrl}" target="_blank" rel="noopener noreferrer">Yahoo!ファイナンスで見る ↗</a>
-          <a class="ext-link-btn" href="${kabutanUrl}" target="_blank" rel="noopener noreferrer">株探チャートを見る ↗</a>
+          <a class="ext-link-btn" href="${yahooUrl}" target="_blank" rel="noopener noreferrer">Yahoo!ファイナンス ↗</a>
+          <a class="ext-link-btn" href="${kabutanUrl}" target="_blank" rel="noopener noreferrer">株探チャート ↗</a>
         </div>
       `;
       modal.classList.add("open");
@@ -1877,6 +2098,7 @@
         : stocks.filter(s => s.category === currentCategory);
       renderPickups(filtered);
       renderTable(filtered);
+      renderTopics();
     }
 
     // 初期描画
