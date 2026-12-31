@@ -658,6 +658,113 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* ==========================================================================
+       PC・タブレット向けレスポンシブ表示（768px以上は画面幅を広く活用）
+       ========================================================================== */
+    @media (min-width: 768px) {
+      body {
+        font-size: 15px;
+      }
+
+      .header-top,
+      .category-tabs {
+        max-width: 1180px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .app-title {
+        font-size: 20px;
+      }
+
+      .meta-row {
+        font-size: 12px;
+      }
+
+      .tab-btn {
+        font-size: 13px;
+        padding: 7px 14px;
+      }
+
+      .container {
+        max-width: 1180px;
+        padding: 20px 24px 0;
+      }
+
+      .section-title {
+        font-size: 17px;
+      }
+
+      .sentiment-card {
+        padding: 14px 18px;
+      }
+
+      .sentiment-label {
+        font-size: 13px;
+      }
+
+      .sentiment-val {
+        font-size: 26px;
+      }
+
+      .sentiment-tag {
+        font-size: 12px;
+        padding: 3px 9px;
+      }
+
+      .sentiment-sub {
+        font-size: 12px;
+      }
+
+      /* PCではピックアップカードを横スワイプではなくグリッドで一覧表示 */
+      .pickup-track {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 14px;
+        overflow-x: visible;
+        padding: 2px 0 8px;
+      }
+
+      .pickup-card {
+        max-width: none;
+        width: 100%;
+        padding: 16px;
+      }
+
+      /* PCではサマリー表の文字と余白を大きくし、横スクロールなしで一覧可能に */
+      table {
+        font-size: 14px;
+      }
+
+      th {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 12px 14px;
+      }
+
+      th:first-child,
+      td:first-child {
+        min-width: 210px;
+        max-width: 260px;
+      }
+
+      .td-sub {
+        font-size: 11px;
+      }
+
+      .buy-badge {
+        font-size: 12px;
+        padding: 3px 9px;
+      }
+
+      .sort-btn {
+        font-size: 12px;
+        padding: 6px 12px;
+      }
+    }
   </style>
 </head>
 <body>
