@@ -242,6 +242,42 @@
       margin-top: 4px;
     }
 
+    /* センチメントカード内のゲージバー */
+    .gauge-wrap {
+      margin-top: 8px;
+    }
+    .gauge-track {
+      position: relative;
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: visible;
+    }
+    .gauge-track.fg {
+      background: linear-gradient(90deg, #dc2626 0%, #f59e0b 35%, #94a3b8 50%, #10b981 75%, #059669 100%);
+    }
+    .gauge-track.vi {
+      background: linear-gradient(90deg, #10b981 0%, #10b981 45%, #f59e0b 55%, #dc2626 85%, #991b1b 100%);
+    }
+    .gauge-pin {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--text-main);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+    }
+    .gauge-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
     /* ==========================================================================
        上部：今日の注目ピックアップ（横スワイプカード）
        ========================================================================== */
@@ -371,6 +407,10 @@
       background: var(--down-bg);
       color: var(--down);
     }
+    .signal-tag.hot-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
 
     .card-metrics {
       display: grid;
@@ -454,7 +494,8 @@
     }
 
     .table-scroll {
-      overflow-x: auto;
+      overflow: auto;
+      max-height: 68vh;
       -webkit-overflow-scrolling: touch;
     }
 
@@ -480,7 +521,8 @@
       font-weight: 700;
       position: sticky;
       top: 0;
-      z-index: 2;
+      z-index: 3;
+      border-bottom: 1px solid var(--border);
     }
 
     /* 左端の銘柄名列を固定し、スマホ横スクロール時も企業を見失わない */
@@ -488,7 +530,7 @@
     td:first-child {
       position: sticky;
       left: 0;
-      z-index: 3;
+      z-index: 2;
       text-align: left;
       min-width: 142px;
       max-width: 155px;
@@ -497,7 +539,7 @@
     }
 
     th:first-child {
-      z-index: 4;
+      z-index: 5;
       background: var(--surface-subtle);
     }
 
@@ -515,11 +557,14 @@
 
     .td-name {
       font-weight: 700;
+      font-size: 12px;
+      line-height: 1.25;
       color: var(--text-main);
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: block;
     }
 
     .td-sub {
@@ -547,6 +592,116 @@
     .val-down {
       color: var(--down);
       font-weight: 700;
+    }
+    .val-warn {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    /* 乖離率ミニバー（中央0%基準のダイバージングバー） */
+    .dev-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .dev-track {
+      position: relative;
+      width: 54px;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .dev-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #94a3b8;
+    }
+    .dev-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+    }
+    .dev-fill.pos { background: var(--up); left: 50%; }
+    .dev-fill.warn { background: var(--warn); left: 50%; }
+    .dev-fill.neg { background: var(--down); right: 50%; }
+
+    /* 買いタイミング度バッジ＋極小メーター */
+    .buy-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+    .buy-meter {
+      width: 64px;
+      height: 3px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .buy-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .buy-meter-fill.high { background: var(--up); }
+    .buy-meter-fill.mid { background: var(--primary); }
+    .buy-meter-fill.low { background: #94a3b8; }
+
+    /* 並び替え行（スマホでラベル固定） */
+    .sort-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sort-wrapper .sort-bar {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 外部リンクボタン（詳細モーダル内） */
+    .ext-links {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .ext-link-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sheet-close-x {
+      display: none;
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-sub);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .bottom-sheet {
+      position: relative;
     }
 
     /* 買いタイミング度バッジ */
@@ -720,7 +875,7 @@
       /* PCではピックアップカードを横スワイプではなくグリッドで一覧表示 */
       .pickup-track {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: 14px;
         overflow-x: visible;
         padding: 2px 0 8px;
@@ -763,6 +918,30 @@
       .sort-btn {
         font-size: 12px;
         padding: 6px 12px;
+      }
+
+      /* PCでは詳細モーダルを画面中央のダイアログとして表示 */
+      .modal-backdrop {
+        align-items: center;
+      }
+      .bottom-sheet {
+        border-radius: 18px;
+        padding: 22px 24px;
+        max-width: 560px;
+      }
+      .sheet-handle {
+        display: none;
+      }
+      .sheet-close-x {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .td-name {
+        font-size: 14px;
+      }
+      .hint-mobile-only {
+        display: none;
       }
     }
   </style>
@@ -809,19 +988,21 @@
           全銘柄サマリー表
           <span class="count-pill" id="table-count">--社</span>
         </h2>
-        <span class="section-sub">銘柄タップで詳細</span>
+        <span class="section-sub"><span class="dot-signal"></span> ピックアップ / タップで詳細</span>
       </div>
 
-      <!-- ソート切り替えバー -->
-      <div class="sort-bar" id="sort-bar">
+      <!-- ソート切り替えバー（スマホでも「並び替え:」ラベルが消えないよう分離） -->
+      <div class="sort-wrapper">
         <span class="sort-label">並び替え:</span>
-        <button class="sort-btn active" data-sort="buyScore">買いタイミング順</button>
-        <button class="sort-btn" data-sort="default">カテゴリ順</button>
-        <button class="sort-btn" data-sort="changeDesc">前日比 高い順</button>
-        <button class="sort-btn" data-sort="changeAsc">前日比 低い順</button>
-        <button class="sort-btn" data-sort="ma25Desc">25日乖離 順</button>
-        <button class="sort-btn" data-sort="perAsc">PER 低い順</button>
-        <button class="sort-btn" data-sort="roeDesc">ROE 高い順</button>
+        <div class="sort-bar" id="sort-bar">
+          <button class="sort-btn active" data-sort="buyScore">買いタイミング順</button>
+          <button class="sort-btn" data-sort="default">カテゴリ順</button>
+          <button class="sort-btn" data-sort="changeDesc">前日比 高い順</button>
+          <button class="sort-btn" data-sort="changeAsc">前日比 低い順</button>
+          <button class="sort-btn" data-sort="ma25Desc">25日乖離 高い順</button>
+          <button class="sort-btn" data-sort="perAsc">PER 低い順</button>
+          <button class="sort-btn" data-sort="roeDesc">ROE 高い順</button>
+        </div>
       </div>
 
       <div class="table-card">
@@ -843,15 +1024,18 @@
             <tbody id="summary-tbody"></tbody>
           </table>
         </div>
-        <div class="hint-scroll">← 横スクロール可 / タップで詳細（買い度はMA抜け・乖離・割安度からの参考スコア） →</div>
+        <div class="hint-scroll">
+          <span class="hint-mobile-only">← 横スクロール可 / </span>タップで詳細（買い度はMA抜け・乖離・割安度からの参考スコア）<span class="hint-mobile-only"> →</span>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- 銘柄詳細ボトムシート -->
+  <!-- 銘柄詳細ボトムシート（PCでは中央ダイアログ） -->
   <div class="modal-backdrop" id="detail-modal">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
+      <button class="sheet-close-x" id="close-modal-x" aria-label="閉じる">×</button>
       <div id="modal-content"></div>
       <button class="close-btn" id="close-modal-btn">閉じる</button>
     </div>
@@ -1294,10 +1478,11 @@
       const fg = sent.fearAndGreed;
       const vi = sent.nikkeiVi;
 
-      // Fear & Greed カード
-      let fgVal = "--", fgTag = "未取得", fgCls = "", fgSub = "前日比: --";
+      // Fear & Greed カード（0〜100 ゲージ付き）
+      let fgVal = "--", fgTag = "未取得", fgCls = "", fgSub = "前日比: --", fgPin = 50;
       if (fg && fg.score != null) {
         fgVal = Number(fg.score).toFixed(1);
+        fgPin = Math.max(2, Math.min(98, Number(fg.score)));
         fgTag = fg.ratingJa || fg.rating || "-";
         if (fg.score < 45) fgCls = "fear";
         else if (fg.score <= 55) fgCls = "neutral";
@@ -1308,15 +1493,18 @@
         }
       }
 
-      // 日経平均VI カード
-      let viVal = "--", viTag = "未取得", viCls = "", viSub = "前日比: --";
+      // 日経平均VI カード（0〜40+ レンジバー付き／上昇は警戒色）
+      let viVal = "--", viTag = "未取得", viCls = "", viSub = "前日比: --", viPin = 25;
       if (vi && vi.value != null) {
         viVal = Number(vi.value).toFixed(2);
+        viPin = Math.max(2, Math.min(98, (Number(vi.value) / 40) * 100));
         if (vi.value >= 30) { viTag = "警戒"; viCls = "fear"; }
         else if (vi.value >= 20) { viTag = "やや警戒"; viCls = "neutral"; }
         else { viTag = "安定"; viCls = "greed"; }
         if (vi.changePct != null) {
-          viSub = `前日比: <span class="${getColorClass(vi.changePct)}">${formatSignedPct(vi.changePct)}</span>`;
+          // VIの上昇は市場の警戒（赤）、低下は安定（緑）として色分け
+          const viColor = vi.changePct > 0 ? "val-down" : (vi.changePct < 0 ? "val-up" : "");
+          viSub = `前日比: <span class="${viColor}">${formatSignedPct(vi.changePct)}</span>`;
         }
       }
 
@@ -1327,6 +1515,10 @@
             <span class="sentiment-val tabular">${fgVal}</span>
             <span class="sentiment-tag ${fgCls}">${fgTag}</span>
           </div>
+          <div class="gauge-wrap">
+            <div class="gauge-track fg"><div class="gauge-pin" style="left:${fgPin}%"></div></div>
+            <div class="gauge-scale"><span>0 恐怖</span><span>50 中立</span><span>100 強欲</span></div>
+          </div>
           <div class="sentiment-sub tabular">${fgSub}</div>
         </div>
         <div class="sentiment-card">
@@ -1334,6 +1526,10 @@
           <div class="sentiment-main">
             <span class="sentiment-val tabular">${viVal}</span>
             <span class="sentiment-tag ${viCls}">${viTag}</span>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-track vi"><div class="gauge-pin" style="left:${viPin}%"></div></div>
+            <div class="gauge-scale"><span>0 安定</span><span>20 注意</span><span>40 警戒</span></div>
           </div>
           <div class="sentiment-sub tabular">${viSub}</div>
         </div>
@@ -1381,30 +1577,30 @@
       // 1. 移動平均線の上抜け初動（最優先）
       if (sigs.includes("25日線上抜け")) {
         score += 30;
-        reasons.push("25日線上抜け初動");
+        reasons.push({ text: "25日線上抜け初動 +30pt", kind: "good" });
       }
       if (sigs.includes("75日線上抜け")) {
         score += 25;
-        reasons.push("75日線上抜け初動");
+        reasons.push({ text: "75日線上抜け初動 +25pt", kind: "good" });
       }
 
       // 2. 25日線乖離率（線に引きつけた押し目を評価、伸びきった銘柄は減点）
       if (s.ma25Dev != null) {
         if (s.ma25Dev >= -4.0 && s.ma25Dev <= 1.5) {
           score += 25;
-          reasons.push("25日線押し目・引きつけ圏");
+          reasons.push({ text: "25日線押し目圏 +25pt", kind: "good" });
         } else if (s.ma25Dev < -4.0) {
           score += 15;
-          reasons.push("売られすぎ反発圏");
+          reasons.push({ text: "売られすぎ反発圏 +15pt", kind: "good" });
         } else if (s.ma25Dev > 1.5 && s.ma25Dev <= 3.0) {
           score += 5;
-          reasons.push("やや上昇済み");
+          reasons.push({ text: "やや上昇済み +5pt", kind: "neutral" });
         } else if (s.ma25Dev > 3.0 && s.ma25Dev <= 8.0) {
           score -= 10;
-          reasons.push("短期上昇済み注意");
+          reasons.push({ text: "短期上昇済み注意 -10pt", kind: "warn" });
         } else if (s.ma25Dev > 8.0) {
           score -= 20;
-          reasons.push("短期過熱・高値警戒");
+          reasons.push({ text: "短期過熱・高値警戒 -20pt", kind: "warn" });
         }
       }
 
@@ -1412,25 +1608,25 @@
       if (s.ma75Dev != null) {
         if (s.ma75Dev >= -3.0 && s.ma75Dev <= 5.0) {
           score += 10;
-          reasons.push("中期線付近・好位置");
+          reasons.push({ text: "中期線付近・好位置 +10pt", kind: "good" });
         } else if (s.ma75Dev > 7.0) {
           score -= 10;
-          reasons.push("中期線から大幅乖離");
+          reasons.push({ text: "中期線から大幅乖離 -10pt", kind: "warn" });
         }
       }
 
       // 4. ファンダメンタルズ（タイミングが同等の場合の補助点）
       if (s.per != null && s.per > 0 && s.per <= 15) {
         score += 5;
-        reasons.push("割安PER");
+        reasons.push({ text: "割安PER +5pt", kind: "good" });
       }
       if (s.pbr != null && s.pbr > 0 && s.pbr <= 1.5) {
         score += 5;
-        reasons.push("低PBR");
+        reasons.push({ text: "低PBR +5pt", kind: "good" });
       }
       if (s.roe != null && s.roe >= 15) {
         score += 5;
-        reasons.push("高ROE");
+        reasons.push({ text: "高ROE +5pt", kind: "good" });
       }
 
       score = Math.max(0, Math.min(100, score));
@@ -1444,6 +1640,28 @@
         label = "注目";
       }
       return { score, tier, label, reasons };
+    }
+
+    // 乖離率セル＋ゼロ基準ミニバー生成ヘルパー
+    function renderDevCell(val) {
+      if (val == null) return "-";
+      const clamped = Math.min(30, Math.abs(val));
+      const widthPct = (clamped / 30) * 50; // 片側最大50%
+      let textCls = getColorClass(val);
+      let barCls = val >= 0 ? "pos" : "neg";
+      if (val > 8.0) {
+        textCls = "val-warn";
+        barCls = "warn";
+      }
+      return `
+        <div class="dev-wrap">
+          <span class="${textCls}">${formatSignedPct(val)}</span>
+          <div class="dev-track">
+            <div class="dev-center"></div>
+            <div class="dev-fill ${barCls}" style="width:${widthPct.toFixed(1)}%"></div>
+          </div>
+        </div>
+      `;
     }
 
     // カテゴリタブ描画
@@ -1562,11 +1780,16 @@
             <span class="td-name">${s.name}</span>
             <span class="td-sub">${hasSig ? '<span class="dot-signal"></span>' : ''}${s.ticker}</span>
           </td>
-          <td class="tabular"><span class="buy-badge ${buyInfo.tier}">${buyInfo.score}pt ${buyInfo.label}</span></td>
+          <td class="tabular">
+            <div class="buy-cell">
+              <span class="buy-badge ${buyInfo.tier}">${buyInfo.score}pt ${buyInfo.label}</span>
+              <div class="buy-meter"><div class="buy-meter-fill ${buyInfo.tier}" style="width:${Math.max(4, buyInfo.score)}%"></div></div>
+            </div>
+          </td>
           <td class="tabular"><strong>${formatPrice(s.price, s.currency)}</strong></td>
           <td class="tabular ${getColorClass(s.changePct)}">${formatSignedPct(s.changePct)}</td>
-          <td class="tabular ${getColorClass(s.ma25Dev)}">${formatSignedPct(s.ma25Dev)}</td>
-          <td class="tabular ${getColorClass(s.ma75Dev)}">${formatSignedPct(s.ma75Dev)}</td>
+          <td class="tabular">${renderDevCell(s.ma25Dev)}</td>
+          <td class="tabular">${renderDevCell(s.ma75Dev)}</td>
           <td class="tabular">${formatNum(s.per, "倍")}</td>
           <td class="tabular">${formatNum(s.pbr, "倍")}</td>
           <td class="tabular">${formatNum(s.roe, "%")}</td>
@@ -1581,13 +1804,24 @@
     function openDetailModal(s) {
       const badgeDir = s.changePct > 0 ? "up" : (s.changePct < 0 ? "down" : "flat");
       const buyInfo = evaluateBuyTiming(s);
-      const reasonTags = [...new Set([...(s.signals || []), ...buyInfo.reasons])];
-      const signalsHtml = reasonTags.length > 0
-        ? `<div class="signal-list" style="margin-top:10px;">${reasonTags.map(t => `<span class="signal-tag">${t}</span>`).join("")}</div>`
+      const sigTags = (s.signals || []).map(t => ({
+        text: t,
+        kind: (t.includes("+") || t.includes("上抜け")) ? "good" : "warn"
+      }));
+      const allTags = [...sigTags, ...buyInfo.reasons];
+      const signalsHtml = allTags.length > 0
+        ? `<div class="signal-list" style="margin-top:10px;">${allTags.map(item => {
+            const cls = item.kind === "warn" ? "signal-tag hot-warn" : (item.kind === "good" ? "signal-tag hot-up" : "signal-tag");
+            return `<span class="${cls}">${item.text}</span>`;
+          }).join("")}</div>`
         : "";
 
+      const code4 = s.ticker.replace(".T", "");
+      const yahooUrl = `https://finance.yahoo.co.jp/quote/${s.ticker}`;
+      const kabutanUrl = `https://kabutan.jp/stock/?code=${code4}`;
+
       document.getElementById("modal-content").innerHTML = `
-        <div class="card-top">
+        <div class="card-top" style="padding-right:36px;">
           <div>
             <div class="card-cat">${s.category}</div>
             <div class="card-name" style="font-size:18px;">${s.name}</div>
@@ -1597,23 +1831,34 @@
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
           <div class="card-price tabular" style="font-size:24px;">${formatPrice(s.price, s.currency)}</div>
-          <span class="buy-badge ${buyInfo.tier} tabular" style="font-size:13px; padding:4px 10px;">買い度 ${buyInfo.score}pt（${buyInfo.label}）</span>
+          <span class="buy-badge ${buyInfo.tier} tabular" style="font-size:13px; padding:4px 10px;">買い度 ${buyInfo.score} / 100pt（${buyInfo.label}）</span>
         </div>
         ${signalsHtml}
         <div class="sheet-grid tabular">
-          <div class="sheet-box"><span>25日移動平均線 乖離率</span><strong class="${getColorClass(s.ma25Dev)}">${formatSignedPct(s.ma25Dev)}</strong></div>
-          <div class="sheet-box"><span>75日移動平均線 乖離率</span><strong class="${getColorClass(s.ma75Dev)}">${formatSignedPct(s.ma75Dev)}</strong></div>
+          <div class="sheet-box"><span>25日移動平均線 乖離率</span>${renderDevCell(s.ma25Dev)}</div>
+          <div class="sheet-box"><span>75日移動平均線 乖離率</span>${renderDevCell(s.ma75Dev)}</div>
           <div class="sheet-box"><span>PER（株価収益率）</span><strong>${formatNum(s.per, "倍")}</strong></div>
           <div class="sheet-box"><span>PBR（株価純資産倍率）</span><strong>${formatNum(s.pbr, "倍")}</strong></div>
           <div class="sheet-box"><span>ROE（自己資本利益率）</span><strong>${formatNum(s.roe, "%")}</strong></div>
-          <div class="sheet-box"><span>通貨 / 市場</span><strong>${s.currency} / ${s.market}</strong></div>
+          <div class="sheet-box"><span>注目ステータス</span><strong>${isPickupStock(s) ? "本日ピックアップ" : "通常監視"}</strong></div>
+        </div>
+        <div class="ext-links">
+          <a class="ext-link-btn" href="${yahooUrl}" target="_blank" rel="noopener noreferrer">Yahoo!ファイナンスで見る ↗</a>
+          <a class="ext-link-btn" href="${kabutanUrl}" target="_blank" rel="noopener noreferrer">株探チャートを見る ↗</a>
         </div>
       `;
       modal.classList.add("open");
     }
 
-    modal.addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("close-modal-btn").addEventListener("click", () => modal.classList.remove("open"));
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+    modal.addEventListener("click", closeModal);
+    document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+    document.getElementById("close-modal-x").addEventListener("click", closeModal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+    });
 
     // ソートボタンのイベント設定
     document.querySelectorAll(".sort-btn").forEach(btn => {
